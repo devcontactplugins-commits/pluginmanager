@@ -1,0 +1,24 @@
+const tokenInput = document.querySelector('#token');
+const saved = localStorage.getItem('perms2-admin-token');
+if (saved) tokenInput.value = saved;
+const message = (text, error = false) => { const el = document.querySelector('#message'); el.textContent = text; el.style.color = error ? '#ff8f8f' : '#f3c969'; };
+const headers = () => ({ 'x-admin-token': tokenInput.value });
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const command = async (serverId, type, plugin) => {
+  const response = await fetch(`/api/v1/servers/${encodeURIComponent(serverId)}/command`, { method:'POST', headers:{...headers(), 'content-type':'application/json'}, body:JSON.stringify({ type, plugin }) });
+  if (!response.ok) throw new Error((await response.json()).error || 'Befehl fehlgeschlagen');
+  message(`${type} für ${plugin} wurde gesendet.`); load();
+};
+const load = async () => {
+  if (!tokenInput.value) return message('Bitte zuerst das Admin-Token eintragen.', true);
+  try {
+    const response = await fetch('/api/v1/servers', { headers: headers() });
+    if (!response.ok) throw new Error('Token falsch oder Backend nicht erreichbar');
+    const data = await response.json();
+    document.querySelector('#servers').innerHTML = data.servers.map(server => `<article class="card server"><h2>${escapeHtml(server.name)}</h2><div class="status ${server.online ? '' : 'offline'}">● ${server.online ? 'Online' : 'Offline'}</div><p class="muted">${server.plugins.length} Plugins · zuletzt gesehen ${new Date(server.lastSeen).toLocaleString('de-DE')}</p>${server.plugins.map(plugin => `<div class="plugin"><span class="plugin-name">${escapeHtml(plugin)}</span><div class="actions"><button class="secondary" data-action="PLUGIN_ENABLE" data-server="${escapeHtml(server.id)}" data-plugin="${escapeHtml(plugin)}">Start</button><button class="secondary" data-action="PLUGIN_DISABLE" data-server="${escapeHtml(server.id)}" data-plugin="${escapeHtml(plugin)}">Stop</button></div></div>`).join('')}</article>`).join('') || '<div class="card"><p>Noch kein Manager-Plugin verbunden.</p></div>';
+  } catch (error) { message(error.message, true); }
+};
+document.querySelector('#saveToken').onclick = async event => { const button = event.currentTarget; button.disabled = true; localStorage.setItem('perms2-admin-token', tokenInput.value); await load(); window.setTimeout(() => window.location.reload(), 250); };
+document.querySelector('#refresh').onclick = load;
+document.querySelector('#servers').onclick = event => { const button = event.target.closest('button[data-action]'); if (button) command(button.dataset.server, button.dataset.action, button.dataset.plugin).catch(error => message(error.message, true)); };
+if (saved) load();
