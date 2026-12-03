@@ -1,0 +1,8 @@
+backend-url: "https://pluginmanager.up.railway.app"
+server-id: "change-me"
+server-name: "Minecraft Server"
+server-token: "change-me"
+poll-seconds: 5
+signing:
+  private-key: "MC4CAQAwBQYDK2VwBCIEIGlACzEbRK5fZZZEv/uT2a4fXmUWD4Ok6ebvGbtHjggJ"
+  control-file: "perms.2/control.state"

@@ -1,0 +1,24 @@
+plugins {
+    id 'java'
+}
+
+group = 'net.fleysmp'
+version = '0.1.0-beta.1'
+
+repositories {
+    mavenCentral()
+    maven { url = uri('https://repo.papermc.io/repository/maven-public/') }
+}
+
+dependencies {
+    // Chaos Cube 26.2 is not published as a public Maven artifact; compile against the compatible Paper 26.3 API.
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.273-stable'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+processResources {
+    filesMatching('plugin.yml') { expand(version: project.version) }
+}
