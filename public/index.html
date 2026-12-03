@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>perms.2 Manager</title>
+  <link rel="stylesheet" href="/styles.css?v=20261203-2">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><div><span class="dot"></span><span class="brand">perms.2</span><span class="muted">Server Manager Beta</span></div><button id="refresh">Aktualisieren</button></header>
+    <section class="hero"><p class="eyebrow">ZENTRALE VERWALTUNG</p><h1>Deine Minecraft-Server</h1><p class="muted">Plugins überwachen und einzeln steuern.</p></section>
+    <section class="card auth"><label for="token">Admin-Token</label><div class="row"><input id="token" type="password" placeholder="Railway ADMIN_TOKEN"><button id="saveToken">Speichern</button></div><small class="muted">Das Token bleibt nur in diesem Browser gespeichert.</small></section>
+    <section id="message" class="message"></section>
+    <section id="servers" class="grid"></section>
+  </main>
+  <script src="/app.js?v=20261203-2"></script>
+</body>
+</html>
